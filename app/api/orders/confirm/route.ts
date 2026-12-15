@@ -19,14 +19,20 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
     if (!id) return NextResponse.json({ error: 'Missing order id' }, { status: 400 });
     if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid order id' }, { status: 400 });
 
+    if (pickup && isNaN(new Date(pickup).getTime()))
+      return NextResponse.json({ error: 'Invalid pickup date' }, { status: 400 });
+
     await connectToDatabase();
-    const doc = await OrderModel.findByIdAndUpdate(
-      id,
+    const filter = user.role === 'admin'
+      ? { _id: id, status: 0 }
+      : { _id: id, vendor: user.id, status: 0 };
+    const doc = await OrderModel.findOneAndUpdate(
+      filter,
       { $set: { status: 1, confirmed: new Date(), ...(pickup ? { pickup: new Date(pickup) } : {}) } },
       { new: true },
     ).populate(orderPopulate as any);
 
-    if (!doc) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    if (!doc) return NextResponse.json({ error: 'Order not found or cannot be confirmed' }, { status: 404 });
 
     const order = serializeOrder(doc);
     await emitToRoom('order:updated', order, `order:${id}`);

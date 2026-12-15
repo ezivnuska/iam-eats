@@ -20,13 +20,16 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
     if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid order id' }, { status: 400 });
 
     await connectToDatabase();
-    const doc = await OrderModel.findByIdAndUpdate(
-      id,
+    const filter = user.role === 'admin'
+      ? { _id: id, status: 4 }
+      : { _id: id, driver: user.id, status: 4 };
+    const doc = await OrderModel.findOneAndUpdate(
+      filter,
       { $set: { status: 5, delivered: new Date() } },
       { new: true },
     ).populate(orderPopulate as any);
 
-    if (!doc) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    if (!doc) return NextResponse.json({ error: 'Order not found or cannot be updated' }, { status: 404 });
 
     const order = serializeOrder(doc);
     await emitToRoom('order:updated', order, `order:${id}`);
