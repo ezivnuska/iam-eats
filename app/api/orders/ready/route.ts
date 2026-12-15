@@ -6,6 +6,7 @@ import '@iam/db';
 import { emitToRoom } from '@/app/api/socket/io';
 import { serializeOrder, orderPopulate } from '../_serialize';
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
+import { isValidObjectId } from '@iam/shared-types';
 
 export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest) => {
   try {
@@ -16,6 +17,7 @@ export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest)
 
     const { id } = await req.json();
     if (!id) return NextResponse.json({ error: 'Missing order id' }, { status: 400 });
+    if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid order id' }, { status: 400 });
 
     await connectToDatabase();
     const doc = await OrderModel.findByIdAndUpdate(
