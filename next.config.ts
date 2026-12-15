@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
                     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
                     { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
                     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-                    { key: 'Content-Security-Policy', value: "connect-src 'self' wss: ws: https: http:" },
+                    { key: 'Content-Security-Policy', value: "connect-src 'self' wss: ws: https:" },
                 ],
             },
         ];

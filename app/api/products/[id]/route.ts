@@ -60,12 +60,36 @@ export const PATCH = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest
 
     const body = await req.json();
     const updates: Record<string, unknown> = {};
-    if (body.title    !== undefined) updates.title    = body.title;
-    if (body.price    !== undefined) updates.price    = body.price;
-    if (body.blurb    !== undefined) updates.blurb    = body.blurb;
-    if (body.desc     !== undefined) updates.desc     = body.desc;
-    if (body.category !== undefined) updates.category = body.category;
-    if (body.imageId  !== undefined) updates.image    = body.imageId;
+    if (body.title !== undefined) {
+      if (typeof body.title !== 'string' || body.title.trim().length === 0 || body.title.length > 100)
+        return NextResponse.json({ error: 'title must be a non-empty string (max 100 chars)' }, { status: 400 });
+      updates.title = body.title.trim();
+    }
+    if (body.price !== undefined) {
+      if (typeof body.price !== 'number' || !Number.isFinite(body.price) || body.price < 0 || body.price > 100000)
+        return NextResponse.json({ error: 'price must be a number between 0 and 100000' }, { status: 400 });
+      updates.price = body.price;
+    }
+    if (body.blurb !== undefined) {
+      if (typeof body.blurb !== 'string' || body.blurb.length > 200)
+        return NextResponse.json({ error: 'blurb must be a string (max 200 chars)' }, { status: 400 });
+      updates.blurb = body.blurb;
+    }
+    if (body.desc !== undefined) {
+      if (typeof body.desc !== 'string' || body.desc.length > 2000)
+        return NextResponse.json({ error: 'desc must be a string (max 2000 chars)' }, { status: 400 });
+      updates.desc = body.desc;
+    }
+    if (body.category !== undefined) {
+      if (typeof body.category !== 'string' || body.category.length > 50)
+        return NextResponse.json({ error: 'category must be a string (max 50 chars)' }, { status: 400 });
+      updates.category = body.category;
+    }
+    if (body.imageId !== undefined) {
+      if (!isValidObjectId(body.imageId))
+        return NextResponse.json({ error: 'Invalid imageId' }, { status: 400 });
+      updates.image = body.imageId;
+    }
 
     const doc = await ProductModel
       .findByIdAndUpdate(id, { $set: updates }, { new: true })
