@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import '@/app/ui/global.css';
-import { ubuntu, ThemeProvider } from '@iam/ui';
+import { ubuntu } from '@iam/ui';
 import { getSessionUser } from '@/app/lib/utils/auth';
 import { UserProvider } from '@/app/lib/providers/user-provider';
 import { SocketProvider } from '@/app/lib/providers/socket-provider';
@@ -20,23 +20,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const initialUser = await getSessionUser();
 
     return (
-        <html lang='en' suppressHydrationWarning>
-            <head>
-                <script
-                    dangerouslySetInnerHTML={{
-                        __html: `(function(){const t=localStorage.getItem('theme')||'system';const s=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.classList.add(t==='system'?s:t);})();`,
-                    }}
-                />
-            </head>
-            <body className={`${ubuntu.className} antialiased flex h-dvh flex-col overflow-hidden`}>
+        <html lang='en' className='dark'>
+            <body className={`${ubuntu.className} antialiased flex h-dvh flex-col overflow-hidden bg-gray-950 text-white`}>
                 <UserProvider initialUser={initialUser}>
-                    <ThemeProvider>
-                        <SocketProvider>
-                            <ClientShell>
-                                {children}
-                            </ClientShell>
-                        </SocketProvider>
-                    </ThemeProvider>
+                    <SocketProvider>
+                        <ClientShell>
+                            {children}
+                        </ClientShell>
+                    </SocketProvider>
                 </UserProvider>
             </body>
         </html>
