@@ -2,46 +2,50 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Screen, useHorizontalLayout, useAppHeight } from '@iam/ui';
 import { useUser } from '@/app/lib/providers/user-provider';
 
 function NavLink({ href, label }: { href: string; label: string }) {
-  const pathname = usePathname();
-  const active = pathname === href || (href !== '/' && pathname?.startsWith(href));
-  return (
-    <Link
-      href={href}
-      className={`text-sm font-medium transition-colors ${
-        active ? 'text-white' : 'text-gray-400 hover:text-white'
-      }`}
-    >
-      {label}
-    </Link>
-  );
+    const pathname = usePathname();
+    const active = pathname === href || (href !== '/' && pathname?.startsWith(href));
+    return (
+        <Link
+            href={href}
+            className={`text-sm font-medium transition-colors ${active ? 'text-white' : 'text-gray-400 hover:text-white'}`}
+        >
+            {label}
+        </Link>
+    );
+}
+
+function EatsNav() {
+    const { user } = useUser();
+    const isLandscape = useHorizontalLayout();
+    const isVendorOrAdmin = user?.role === 'vendor' || user?.role === 'admin';
+    return (
+        <div className={isLandscape ? 'flex flex-col items-center gap-3' : 'flex flex-row items-center gap-3'}>
+            <NavLink href='/' label='Shop' />
+            {user && <NavLink href='/orders' label='Orders' />}
+            {isVendorOrAdmin && <NavLink href='/products' label='Products' />}
+        </div>
+    );
 }
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
-  const { user } = useUser();
-  const isVendorOrAdmin = user?.role === 'vendor' || user?.role === 'admin';
-  const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? 'https://iameric.me';
+    useAppHeight();
+    const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? 'https://iameric.me';
 
-  return (
-    <div className='flex flex-col h-dvh overflow-hidden'>
-      <header className='flex items-center justify-between gap-4 px-4 h-12 border-b border-gray-800 shrink-0 bg-gray-950'>
-        <nav className='flex items-center gap-5'>
-          <NavLink href='/' label='Shop' />
-          {user && <NavLink href='/orders' label='Orders' />}
-          {isVendorOrAdmin && <NavLink href='/products' label='Products' />}
-        </nav>
-        <a
-          href={mainAppUrl}
-          className='text-xs text-gray-600 hover:text-gray-400 transition-colors'
+    return (
+        <Screen
+            brandHref={mainAppUrl}
+            nav={<EatsNav />}
+            headerEnd={
+                <a href={mainAppUrl} className='text-xs text-gray-600 hover:text-gray-400 transition-colors'>
+                    ← iameric
+                </a>
+            }
         >
-          ← iameric.me
-        </a>
-      </header>
-      <main className='flex-1 overflow-y-auto'>
-        {children}
-      </main>
-    </div>
-  );
+            {children}
+        </Screen>
+    );
 }
