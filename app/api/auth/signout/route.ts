@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getNextAuthCookieName } from '@/app/lib/utils/auth/nextauth';
+import { getNextAuthCookieName } from '@iam/auth';
 
 export async function POST(_req: NextRequest): Promise<Response> {
     const isProduction = process.env.NODE_ENV === 'production';

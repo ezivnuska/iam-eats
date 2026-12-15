@@ -11,6 +11,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.826.0",
     "@heroicons/react": "^2.2.0",
+    "@iam/auth": "link:../iam-next-mongo/packages/auth",
     "@iam/db": "link:../iam-next-mongo/packages/db",
     "@iam/shared-types": "link:../iam-next-mongo/packages/shared-types",
     "@iam/ui": "link:../iam-next-mongo/packages/ui",
