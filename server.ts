@@ -1,22 +1,15 @@
 // server.ts — Custom Next.js server with Socket.IO support.
 // Run via: tsx server.ts
 
-import { config } from 'dotenv'
-import { expand } from 'dotenv-expand'
-import path from 'path'
-
-const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.development'
-expand(config({ path: path.resolve(process.cwd(), envFile) }))
-config({ path: path.resolve(process.cwd(), '.env') })
-if (process.env.NODE_ENV !== 'production') {
-  config({ path: path.resolve(process.cwd(), '.env.local'), override: true })
-}
+import { loadEnv } from '@iam/server-utils'
+loadEnv({ staging: true })
 
 import { createServer } from 'http'
 import { parse } from 'url'
 import next from 'next'
 import { Server, Socket } from 'socket.io'
 import { jwtVerify } from 'jose'
+import { createOnlineTracker } from '@iam/server-utils'
 
 interface SocketData {
   userId: string
@@ -42,10 +35,9 @@ const getEatsSecret = () => {
 app.prepare().then(() => {
   const httpServer = createServer(async (req, res) => {
     try {
-      const parsedUrl = parse(req.url ?? '/', true)
-      await handle(req, res, parsedUrl)
+      await handle(req, res, parse(req.url ?? '/', true))
     } catch (err) {
-      console.error('Error occurred handling', req.url, err)
+      console.error('Error handling', req.url, err)
       res.statusCode = 500
       res.end('internal server error')
     }
@@ -62,36 +54,20 @@ app.prepare().then(() => {
 
   global.io = io
 
-  const onlineUsers = new Map<string, Set<string>>()
-  const onlineUsernames = new Map<string, string>()
+  const tracker = createOnlineTracker(io)
 
   io.on('connection', (socket: AppSocket) => {
     socket.on('register', async (data: unknown) => {
       if (!data || typeof data !== 'object') return
       const { userId, token, username } = data as Record<string, string | undefined>
       if (!userId || !token) return
-
       try {
         const { payload } = await jwtVerify(token, getEatsSecret())
         if (payload.id !== userId) return
       } catch {
         return
       }
-
-      socket.data.userId = userId
-      socket.data.username = username
-      socket.join(`user:${userId}`)
-
-      const isNewUser = !onlineUsers.has(userId)
-      if (isNewUser) onlineUsers.set(userId, new Set())
-      onlineUsers.get(userId)!.add(socket.id)
-      onlineUsernames.set(userId, username || userId)
-
-      setImmediate(() => {
-        const userIds = Array.from(onlineUsers.keys())
-        socket.emit('users:online', { userIds })
-        if (isNewUser) socket.broadcast.emit('user:online', { userId, username: username || userId })
-      })
+      tracker.register(socket, userId, username)
     })
 
     socket.on('order:subscribe', ({ orderId }: { orderId: string }) => {
@@ -102,20 +78,7 @@ app.prepare().then(() => {
       if (orderId) socket.leave(`order:${orderId}`)
     })
 
-    socket.on('disconnect', () => {
-      if (socket.data.userId) {
-        const userId = socket.data.userId
-        const userSockets = onlineUsers.get(userId)
-        if (userSockets) {
-          userSockets.delete(socket.id)
-          if (userSockets.size === 0) {
-            onlineUsers.delete(userId)
-            onlineUsernames.delete(userId)
-            io.emit('user:offline', { userId })
-          }
-        }
-      }
-    })
+    socket.on('disconnect', () => { tracker.disconnect(socket) })
   })
 
   httpServer
