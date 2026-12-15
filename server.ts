@@ -70,8 +70,20 @@ app.prepare().then(() => {
       tracker.register(socket, userId, username)
     })
 
-    socket.on('order:subscribe', ({ orderId }: { orderId: string }) => {
-      if (orderId) socket.join(`order:${orderId}`)
+    socket.on('order:subscribe', async ({ orderId }: { orderId: string }) => {
+      if (!orderId || !socket.data.userId) return
+      try {
+        const { connectToDatabase } = await import('@/app/lib/mongoose')
+        const { OrderModel } = await import('@iam/db')
+        await connectToDatabase()
+        const order = await OrderModel.findById(orderId).select('customer vendor driver').lean() as any
+        if (!order) return
+        const uid = socket.data.userId
+        const allowed = [order.customer?.toString(), order.vendor?.toString(), order.driver?.toString()].includes(uid)
+        if (allowed) socket.join(`order:${orderId}`)
+      } catch {
+        // silent — deny subscription on any error
+      }
     })
 
     socket.on('order:unsubscribe', ({ orderId }: { orderId: string }) => {
