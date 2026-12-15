@@ -4,8 +4,9 @@ import { getSessionUser } from '@/app/lib/utils/auth';
 import { OrderModel } from '@iam/db';
 import '@iam/db';
 import { serializeOrder, orderPopulate } from './_serialize';
+import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 
-export async function GET() {
+export const GET = withRateLimit(RATE_LIMITS.READ, async (_req) => {
   try {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -25,6 +26,7 @@ export async function GET() {
 
     const docs = await OrderModel.find(query)
       .sort({ createdAt: -1 })
+      .limit(100)
       .populate(orderPopulate as any);
 
     return NextResponse.json({ orders: docs.map(serializeOrder) });
@@ -32,4 +34,4 @@ export async function GET() {
     console.error('[GET /api/orders]', err);
     return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
   }
-}
+})

@@ -5,8 +5,9 @@ import { OrderModel } from '@iam/db';
 import '@iam/db';
 import { emitToRoom } from '@/app/api/socket/io';
 import { serializeOrder, orderPopulate } from '../_serialize';
+import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 
-export async function POST(req: NextRequest) {
+export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest) => {
   try {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -35,4 +36,4 @@ export async function POST(req: NextRequest) {
     console.error('[POST /api/orders/close]', err);
     return NextResponse.json({ error: 'Failed to close order' }, { status: 500 });
   }
-}
+})

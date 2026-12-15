@@ -3,6 +3,7 @@ import { connectToDatabase } from '@/app/lib/mongoose';
 import { ProductModel } from '@iam/db';
 import '@iam/db';
 import type { ApiProduct } from '@iam/shared-types';
+import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 
 function serializeProduct(p: any): ApiProduct {
   return {
@@ -28,13 +29,13 @@ const populateOptions = [
   { path: 'image',  select: '_id variants' },
 ];
 
-export async function GET() {
+export const GET = withRateLimit(RATE_LIMITS.READ, async (_req) => {
   try {
     await connectToDatabase();
-    const docs = await ProductModel.find({}).populate(populateOptions).lean();
+    const docs = await ProductModel.find({}).limit(200).populate(populateOptions).lean();
     return NextResponse.json({ products: (docs as any[]).map(serializeProduct) });
   } catch (err) {
     console.error('[GET /api/products]', err);
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
-}
+})

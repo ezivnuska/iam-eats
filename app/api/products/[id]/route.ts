@@ -5,6 +5,7 @@ import { ProductModel } from '@iam/db';
 import '@iam/db';
 import { isValidObjectId } from '@iam/shared-types';
 import type { ApiProduct } from '@iam/shared-types';
+import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 
 function serializeProduct(p: any): ApiProduct {
   return {
@@ -30,7 +31,7 @@ const populateOptions = [
   { path: 'image',  select: '_id variants' },
 ];
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withRateLimit(RATE_LIMITS.READ, async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
   try {
@@ -42,9 +43,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     console.error('[GET /api/products/:id]', err);
     return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 });
   }
-}
+})
 
-export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const PATCH = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
   try {
@@ -75,9 +76,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     console.error('[PATCH /api/products/:id]', err);
     return NextResponse.json({ error: 'Failed to update product' }, { status: 500 });
   }
-}
+})
 
-export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const DELETE = withRateLimit(RATE_LIMITS.DESTRUCTIVE, async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
   try {
@@ -96,4 +97,4 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     console.error('[DELETE /api/products/:id]', err);
     return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 });
   }
-}
+})

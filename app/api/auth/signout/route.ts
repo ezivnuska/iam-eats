@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getNextAuthCookieName } from '@iam/auth';
+import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
 
-export async function POST(_req: NextRequest): Promise<Response> {
+export const POST = withRateLimit(RATE_LIMITS.MUTATION, async (_req: NextRequest) => {
     const isProduction = process.env.NODE_ENV === 'production';
     const res = NextResponse.json({ url: '/' });
 
@@ -15,4 +16,4 @@ export async function POST(_req: NextRequest): Promise<Response> {
     });
 
     return res;
-}
+})
