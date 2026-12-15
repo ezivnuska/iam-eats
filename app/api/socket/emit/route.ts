@@ -1,14 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getIO } from '@/app/api/socket/io'
 
+const ALLOWED_EVENTS = new Set(['order:updated'])
+
 export async function POST(request: NextRequest) {
+    const internalSecret = process.env.INTERNAL_SECRET
     const secret = request.headers.get('x-internal-secret')
-    if (!secret || secret !== process.env.INTERNAL_SECRET) {
+    if (!internalSecret || !secret || secret !== internalSecret) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
     try {
         const { event, room, data } = await request.json()
+
+        if (!ALLOWED_EVENTS.has(event)) {
+            return NextResponse.json({ error: 'Unknown event' }, { status: 400 })
+        }
 
         const io = getIO()
         if (!io) return NextResponse.json({ error: 'Socket.IO not initialized' }, { status: 500 })
