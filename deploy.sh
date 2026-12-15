@@ -1,0 +1,37 @@
+#!/bin/bash
+set -e
+echo "Starting iam-eats deployment..."
+
+cd /var/www/iam-eats
+
+echo "Pulling latest code..."
+git checkout -- pnpm-lock.yaml tsconfig.json 2>/dev/null || true
+git pull origin main
+
+echo "Busting local package cache..."
+rm -rf node_modules/.pnpm/@iam+shared-types* node_modules/@iam/shared-types
+rm -rf node_modules/.pnpm/@iam+db* node_modules/@iam/db
+rm -rf node_modules/.pnpm/@iam+ui* node_modules/@iam/ui
+
+echo "Installing dependencies..."
+pnpm install
+
+if [ "$1" = "--no-clean" ]; then
+  echo "Skipping cache clean..."
+else
+  echo "Cleaning build cache..."
+  rm -rf .next
+fi
+
+echo "Building Next.js application..."
+NEXT_PUBLIC_APP_URL=https://iameric.me NODE_ENV=production NODE_OPTIONS="--max-old-space-size=1536" pnpm build
+
+echo "Clearing logs..."
+pm2 flush
+
+echo "Restarting server..."
+pm2 delete iam-eats 2>/dev/null || true
+pm2 start ecosystem.config.js --env production
+
+echo "Deployment complete!"
+pm2 logs iam-eats --lines 20

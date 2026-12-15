@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { connectToDatabase } from '@/app/lib/mongoose';
+import { getSessionUser } from '@/app/lib/utils/auth';
+import { OrderModel } from '@iam/db';
+import '@iam/db';
+import { emitToRoom } from '@/app/api/socket/io';
+import { serializeOrder, orderPopulate } from '../_serialize';
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await getSessionUser();
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'vendor' && user.role !== 'admin')
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    const { id } = await req.json();
+    if (!id) return NextResponse.json({ error: 'Missing order id' }, { status: 400 });
+
+    await connectToDatabase();
+    const doc = await OrderModel.findByIdAndUpdate(
+      id,
+      { $set: { ready: new Date() } },
+      { new: true },
+    ).populate(orderPopulate as any);
+
+    if (!doc) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+
+    const order = serializeOrder(doc);
+    await emitToRoom('order:updated', order, `order:${id}`);
+    return NextResponse.json({ order });
+  } catch (err) {
+    console.error('[POST /api/orders/ready]', err);
+    return NextResponse.json({ error: 'Failed to mark order ready' }, { status: 500 });
+  }
+}
