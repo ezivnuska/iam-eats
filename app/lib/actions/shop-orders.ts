@@ -6,6 +6,7 @@ import { OrderModel, ProductModel } from '@iam/db';
 import '@iam/db';
 import type { CartItem } from '@/app/ui/shop/cart-context';
 import type { ApiOrder, OrderAddress } from '@iam/shared-types';
+import { isValidObjectId } from '@iam/shared-types';
 
 const orderPopulate = [
   { path: 'customer', select: '_id username' },
@@ -66,10 +67,16 @@ export async function submitOrder(
     const user = await requireAuth();
     await connectToDatabase();
 
+    if (!isValidObjectId(vendorId)) return { error: 'Invalid vendor.' };
+    if (!items.length) return { error: 'Cart is empty.' };
+
     const productIds = items.map(i => i.product.id);
     const productDocs = await ProductModel.find({ _id: { $in: productIds } }).lean();
     if (productDocs.length !== productIds.length)
       return { error: 'One or more products no longer available.' };
+
+    const wrongVendor = (productDocs as any[]).some(p => p.vendor?.toString() !== vendorId);
+    if (wrongVendor) return { error: 'All products must belong to the selected vendor.' };
 
     const priceMap = new Map(productDocs.map((p: any) => [p._id.toString(), p.price as number]));
     const total = items.reduce((sum, { product, quantity }) =>
