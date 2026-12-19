@@ -20,7 +20,7 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const existingImageUrl = getImageUrl(product?.image, 'sm');
+  const existingImageUrl = getImageUrl(product?.image, 'sm') ?? undefined;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
