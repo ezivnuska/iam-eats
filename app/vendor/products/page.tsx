@@ -1,11 +1,10 @@
-import { redirect } from 'next/navigation';
+export const dynamic = 'force-dynamic';
+
 import { requireAuth } from '@/app/lib/utils/auth';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { ProductModel } from '@iam/db';
 import VendorProducts from '@/app/ui/shop/vendor-products';
 import type { ApiProduct } from '@iam/shared-types';
-
-export const dynamic = 'force-dynamic';
 
 async function getVendorProducts(vendorId: string): Promise<ApiProduct[]> {
   await connectToDatabase();
@@ -29,20 +28,9 @@ async function getVendorProducts(vendorId: string): Promise<ApiProduct[]> {
   }));
 }
 
-export default async function ProductsPage() {
-  let session;
-  try {
-    session = await requireAuth();
-  } catch {
-    redirect(process.env.NEXT_PUBLIC_MAIN_APP_URL
-      ? `${process.env.NEXT_PUBLIC_MAIN_APP_URL}/signin?callbackUrl=/eats/products`
-      : '/');
-  }
-
-  const { id, role } = session!;
-  if (role !== 'vendor' && role !== 'admin') redirect('/');
-
-  const products = await getVendorProducts(id);
+export default async function VendorProductsPage() {
+  const session = await requireAuth();
+  const products = await getVendorProducts(session.id);
 
   return (
     <div className='flex flex-col'>

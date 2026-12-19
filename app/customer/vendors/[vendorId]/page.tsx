@@ -1,11 +1,11 @@
+export const dynamic = 'force-dynamic';
+
 import { notFound } from 'next/navigation';
 import { isValidObjectId } from 'mongoose';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel, ProductModel } from '@iam/db';
 import VendorMenuItem from '@/app/ui/shop/vendor-menu-item';
 import type { ApiProduct } from '@iam/shared-types';
-
-export const dynamic = 'force-dynamic';
 
 async function getVendorWithProducts(vendorId: string) {
   if (!isValidObjectId(vendorId)) return null;
@@ -40,7 +40,7 @@ async function getVendorWithProducts(vendorId: string) {
   };
 }
 
-export default async function VendorPage({ params }: { params: Promise<{ vendorId: string }> }) {
+export default async function CustomerVendorPage({ params }: { params: Promise<{ vendorId: string }> }) {
   const { vendorId } = await params;
   const data = await getVendorWithProducts(vendorId);
   if (!data) notFound();

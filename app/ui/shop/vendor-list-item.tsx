@@ -15,7 +15,7 @@ export default function VendorListItem({ id, username, bio, avatar }: VendorList
 
   return (
     <Link
-      href={`/shop/${id}`}
+      href={`/customer/vendors/${id}`}
       className='flex items-center gap-3 px-4 py-3 border-b border-gray-800 hover:bg-gray-900 transition-colors'
     >
       {imgUrl ? (

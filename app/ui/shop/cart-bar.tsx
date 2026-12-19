@@ -41,7 +41,7 @@ export default function CartBar() {
           <div className='flex gap-2 pt-2'>
             <button
               type='button'
-              onClick={() => { router.push('/checkout'); setExpanded(false); }}
+              onClick={() => { router.push('/customer/cart'); setExpanded(false); }}
               className='flex-1 h-10 rounded-lg bg-blue-500 text-white font-semibold hover:bg-blue-600 transition-colors'
             >
               Place Order

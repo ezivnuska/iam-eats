@@ -8,7 +8,7 @@ import OrderItems from '@/app/ui/shop/order-items';
 import { Button } from '@iam/ui';
 import { submitOrder } from '@/app/lib/actions/shop-orders';
 
-export default function CheckoutPage() {
+export default function CartPage() {
   const { items, vendor, total, clearCart } = useCart();
   const { user } = useUser();
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function CheckoutPage() {
   const [error, setError]       = useState<string | null>(null);
 
   if (items.length === 0) {
-    router.replace('/');
+    router.replace('/customer/vendors');
     return null;
   }
 
@@ -37,7 +37,7 @@ export default function CheckoutPage() {
       setError(result.error);
     } else {
       clearCart();
-      router.push('/orders');
+      router.push('/customer/orders');
     }
   };
 
