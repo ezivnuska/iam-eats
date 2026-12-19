@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@iam/ui';
 import ProductModal from './product-modal';
 import type { ApiProduct } from '@iam/shared-types';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 interface VendorMenuItemProps {
   product: ApiProduct;
@@ -12,9 +13,7 @@ interface VendorMenuItemProps {
 export default function VendorMenuItem({ product }: VendorMenuItemProps) {
   const [showModal, setShowModal] = useState(false);
 
-  const imageUrl = product.image?.variants.find(v => v.size === 'sm')?.url
-    ?? product.image?.variants[0]?.url
-    ?? null;
+  const imageUrl = getImageUrl(product.image, 'sm');
 
   return (
     <>

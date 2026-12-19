@@ -5,6 +5,7 @@ import { Button } from '@iam/ui';
 import ImageUploadInput from '@/app/ui/image-upload-input';
 import { createProduct, updateProduct } from '@/app/lib/actions/shop-products';
 import type { ApiProduct } from '@iam/shared-types';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 interface ProductFormProps {
   product?: ApiProduct;
@@ -19,7 +20,7 @@ export default function ProductForm({ product, onSaved, onCancel }: ProductFormP
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const existingImageUrl = product?.image?.variants.find(v => v.size === 'small')?.url ?? product?.image?.variants[0]?.url;
+  const existingImageUrl = getImageUrl(product?.image, 'sm');
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

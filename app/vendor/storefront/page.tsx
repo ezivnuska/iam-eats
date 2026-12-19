@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { requireAuth } from '@/app/lib/utils/auth';
 import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel } from '@iam/db';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 async function getVendorProfile(vendorId: string) {
   await connectToDatabase();
@@ -24,9 +25,7 @@ export default async function StorefrontPage() {
   const vendor = await getVendorProfile(session.id);
   if (!vendor) return null;
 
-  const imgUrl = vendor.avatar?.variants.find((v: any) => v.size === 'sm')?.url
-    ?? vendor.avatar?.variants[0]?.url
-    ?? null;
+  const imgUrl = getImageUrl(vendor.avatar, 'sm');
 
   return (
     <div className='flex flex-col'>

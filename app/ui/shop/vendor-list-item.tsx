@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { ApiAvatar } from '@iam/shared-types';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 interface VendorListItemProps {
   id: string;
@@ -11,7 +12,7 @@ interface VendorListItemProps {
 }
 
 export default function VendorListItem({ id, username, bio, avatar }: VendorListItemProps) {
-  const imgUrl = avatar?.variants.find(v => v.size === 'sm')?.url ?? avatar?.variants[0]?.url ?? null;
+  const imgUrl = getImageUrl(avatar, 'sm');
 
   return (
     <Link

@@ -6,27 +6,7 @@ import { uploadFile } from '@/app/lib/actions/upload';
 import { ProductModel } from '@iam/db';
 import '@iam/db';
 import type { ApiProduct } from '@iam/shared-types';
-
-function serializeProduct(doc: any): ApiProduct {
-  const p = doc.toObject?.() ?? doc;
-  return {
-    id:       p._id.toString(),
-    vendor:   { id: (p.vendor._id ?? p.vendor).toString(), username: p.vendor.username ?? '' },
-    title:    p.title,
-    blurb:    p.blurb,
-    desc:     p.desc,
-    price:    p.price,
-    category: p.category,
-    image:    p.image ? { id: p.image._id.toString(), variants: p.image.variants ?? [] } : null,
-    createdAt: p.createdAt?.toISOString() ?? '',
-    updatedAt: p.updatedAt?.toISOString() ?? '',
-  };
-}
-
-const populateOptions = [
-  { path: 'vendor', select: '_id username' },
-  { path: 'image',  select: '_id variants' },
-];
+import { serializeProduct, productPopulate } from '@/app/api/products/_serialize';
 
 export type ProductActionResult = { product: ApiProduct } | { error: string };
 
@@ -66,7 +46,7 @@ export async function createProduct(formData: FormData): Promise<ProductActionRe
       image: imageId ?? null,
     });
 
-    await doc.populate(populateOptions);
+    await doc.populate(productPopulate);
     return { product: serializeProduct(doc) };
   } catch (err: any) {
     if (err?.name === 'UnauthorizedError') return { error: 'Not signed in.' };
@@ -109,7 +89,7 @@ export async function updateProduct(id: string, formData: FormData): Promise<Pro
 
     const doc = await ProductModel
       .findByIdAndUpdate(id, { $set: updates }, { new: true })
-      .populate(populateOptions);
+      .populate(productPopulate);
 
     if (!doc) return { error: 'Product not found.' };
     return { product: serializeProduct(doc) };

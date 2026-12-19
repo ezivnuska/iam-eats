@@ -4,39 +4,15 @@ import { getSessionUser } from '@/app/lib/utils/auth';
 import { ProductModel } from '@iam/db';
 import '@iam/db';
 import { isValidObjectId } from '@iam/shared-types';
-import type { ApiProduct } from '@iam/shared-types';
 import { withRateLimit, RATE_LIMITS } from '@/app/lib/api/rate-limiter';
-
-function serializeProduct(p: any): ApiProduct {
-  return {
-    id:       (p._id ?? p.id)?.toString(),
-    vendor:   p.vendor
-      ? { id: (p.vendor._id ?? p.vendor.id ?? p.vendor)?.toString(), username: p.vendor.username ?? '' }
-      : { id: '', username: '' },
-    title:    p.title,
-    blurb:    p.blurb,
-    desc:     p.desc,
-    price:    p.price,
-    category: p.category,
-    image:    p.image
-      ? { id: (p.image._id ?? p.image)?.toString(), variants: p.image.variants ?? [] }
-      : null,
-    createdAt: p.createdAt?.toISOString?.() ?? p.createdAt,
-    updatedAt: p.updatedAt?.toISOString?.() ?? p.updatedAt,
-  };
-}
-
-const populateOptions = [
-  { path: 'vendor', select: '_id username' },
-  { path: 'image',  select: '_id variants' },
-];
+import { serializeProduct, productPopulate } from '../_serialize';
 
 export const GET = withRateLimit(RATE_LIMITS.READ, async (req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   if (!isValidObjectId(id)) return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
   try {
     await connectToDatabase();
-    const doc = await ProductModel.findById(id).populate(populateOptions).lean();
+    const doc = await ProductModel.findById(id).populate(productPopulate).lean();
     if (!doc) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     return NextResponse.json({ product: serializeProduct(doc as any) });
   } catch (err) {
@@ -93,7 +69,7 @@ export const PATCH = withRateLimit(RATE_LIMITS.MUTATION, async (req: NextRequest
 
     const doc = await ProductModel
       .findByIdAndUpdate(id, { $set: updates }, { new: true })
-      .populate(populateOptions);
+      .populate(productPopulate);
     if (!doc) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     return NextResponse.json({ product: serializeProduct(doc as any) });
   } catch (err) {

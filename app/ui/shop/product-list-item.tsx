@@ -5,6 +5,7 @@ import { Button } from '@iam/ui';
 import ProductForm from './product-form';
 import { deleteProduct } from '@/app/lib/actions/shop-products';
 import type { ApiProduct } from '@iam/shared-types';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 interface ProductListItemProps {
   product: ApiProduct;
@@ -17,7 +18,7 @@ export default function ProductListItem({ product, onUpdated, onDeleted }: Produ
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading]       = useState(false);
 
-  const imageUrl = product.image?.variants.find(v => v.size === 'sm')?.url ?? product.image?.variants[0]?.url ?? null;
+  const imageUrl = getImageUrl(product.image, 'sm');
 
   const handleDelete = async () => {
     setLoading(true);

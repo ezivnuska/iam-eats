@@ -7,54 +7,7 @@ import '@iam/db';
 import type { CartItem } from '@/app/ui/shop/cart-context';
 import type { ApiOrder, OrderAddress } from '@iam/shared-types';
 import { isValidObjectId } from '@iam/shared-types';
-
-const orderPopulate = [
-  { path: 'customer', select: '_id username' },
-  { path: 'vendor',   select: '_id username' },
-  { path: 'driver',   select: '_id username' },
-  { path: 'items.product', model: 'Product',
-    populate: { path: 'image', select: '_id variants' } },
-] as const;
-
-function serializeOrder(doc: any): ApiOrder {
-  const o = doc.toObject?.() ?? doc;
-  return {
-    id:        o._id.toString(),
-    customer:  { id: o.customer._id.toString(), username: o.customer.username },
-    vendor:    { id: o.vendor._id.toString(),   username: o.vendor.username },
-    driver:    o.driver ? { id: o.driver._id.toString(), username: o.driver.username } : null,
-    items: (o.items ?? []).map((item: any) => ({
-      quantity: item.quantity,
-      product: {
-        id:       item.product._id.toString(),
-        vendor:   { id: item.product.vendor?.toString() ?? '', username: '' },
-        title:    item.product.title,
-        blurb:    item.product.blurb,
-        desc:     item.product.desc,
-        price:    item.product.price,
-        category: item.product.category,
-        image:    item.product.image
-          ? { id: item.product.image._id.toString(), variants: item.product.image.variants ?? [] }
-          : null,
-        createdAt: item.product.createdAt?.toISOString() ?? '',
-        updatedAt: item.product.updatedAt?.toISOString() ?? '',
-      },
-    })),
-    address:   o.address,
-    total:     o.total,
-    status:    o.status,
-    confirmed: o.confirmed?.toISOString() ?? null,
-    pickup:    o.pickup?.toISOString() ?? null,
-    accepted:  o.accepted?.toISOString() ?? null,
-    ready:     o.ready?.toISOString() ?? null,
-    arrived:   o.arrived?.toISOString() ?? null,
-    received:  o.received?.toISOString() ?? null,
-    delivered: o.delivered?.toISOString() ?? null,
-    closed:    o.closed?.toISOString() ?? null,
-    createdAt: o.createdAt?.toISOString() ?? '',
-    updatedAt: o.updatedAt?.toISOString() ?? '',
-  };
-}
+import { serializeOrder, orderPopulate } from '@/app/api/orders/_serialize';
 
 export type SubmitOrderResult = { order: ApiOrder } | { error: string };
 

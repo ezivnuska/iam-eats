@@ -6,6 +6,7 @@ import { connectToDatabase } from '@/app/lib/mongoose';
 import { UserModel, ProductModel } from '@iam/db';
 import VendorMenuItem from '@/app/ui/shop/vendor-menu-item';
 import type { ApiProduct } from '@iam/shared-types';
+import { serializeProduct, productPopulate } from '@/app/api/products/_serialize';
 
 async function getVendorWithProducts(vendorId: string) {
   if (!isValidObjectId(vendorId)) return null;
@@ -16,21 +17,10 @@ async function getVendorWithProducts(vendorId: string) {
   if (!vendor) return null;
 
   const productDocs = await ProductModel.find({ vendor: vendorId })
-    .populate({ path: 'image', select: '_id variants' })
+    .populate(productPopulate)
     .lean() as any[];
 
-  const products: ApiProduct[] = productDocs.map(p => ({
-    id:       p._id.toString(),
-    vendor:   { id: vendor._id.toString(), username: vendor.username },
-    title:    p.title,
-    blurb:    p.blurb,
-    desc:     p.desc,
-    price:    p.price,
-    category: p.category,
-    image:    p.image ? { id: p.image._id.toString(), variants: p.image.variants ?? [] } : null,
-    createdAt: p.createdAt?.toISOString() ?? '',
-    updatedAt: p.updatedAt?.toISOString() ?? '',
-  }));
+  const products: ApiProduct[] = productDocs.map(serializeProduct);
 
   return {
     id:       vendor._id.toString(),

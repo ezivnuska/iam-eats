@@ -6,6 +6,7 @@ import { Button } from '@iam/ui';
 import QuantityControl from './quantity-control';
 import { useCart } from './cart-context';
 import type { ApiProduct } from '@iam/shared-types';
+import { getImageUrl } from '@/app/lib/utils/images';
 
 interface ProductModalProps {
   product: ApiProduct;
@@ -18,10 +19,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
   const isFromDifferentVendor = vendor !== null && vendor.id !== product.vendor.id;
 
-  const imageUrl = product.image?.variants.find(v => v.size === 'md')?.url
-    ?? product.image?.variants.find(v => v.size === 'sm')?.url
-    ?? product.image?.variants[0]?.url
-    ?? null;
+  const imageUrl = getImageUrl(product.image, 'md', 'sm');
 
   return (
     <Modal onClose={onClose} contentClassName='relative w-full max-w-sm rounded-xl bg-gray-900 overflow-hidden shadow-2xl'>
