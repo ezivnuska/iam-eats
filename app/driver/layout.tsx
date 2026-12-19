@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { redirect } from 'next/navigation';
 import { requireAuth } from '@/app/lib/utils/auth';
+import EatsTabNav from '@/app/ui/eats-tab-nav';
 
 export default async function DriverLayout({ children }: { children: React.ReactNode }) {
     let session;
@@ -14,5 +15,10 @@ export default async function DriverLayout({ children }: { children: React.React
 
     if (session.role !== 'driver' && session.role !== 'admin') redirect('/');
 
-    return <>{children}</>;
+    return (
+        <>
+            <EatsTabNav role='driver' />
+            {children}
+        </>
+    );
 }

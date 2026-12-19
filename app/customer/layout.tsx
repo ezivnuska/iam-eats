@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { requireAuth } from '@/app/lib/utils/auth';
 import { CartProvider } from '@/app/ui/shop/cart-context';
 import CartBar from '@/app/ui/shop/cart-bar';
+import EatsTabNav from '@/app/ui/eats-tab-nav';
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
     try {
@@ -15,6 +16,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
 
     return (
         <CartProvider>
+            <EatsTabNav role='customer' />
             {children}
             <CartBar />
         </CartProvider>
